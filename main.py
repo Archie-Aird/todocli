@@ -35,13 +35,25 @@ def conn_test(config):
         return False
 
 def get_todos(config):
-    url = urljoin(config["server"], "todos") # we have to assume
+    url = urljoin(config["server"], "todos")
     r = httpx.get(url)
     j = r.json()
-    return [(n, t) for n, t in enumerate(j) if t['completed']]
+    return [(n, t) for n, t in enumerate(j)]
 
-def complete_task(config):
-    url = urljoin()
+def create_task(config, task):
+    url = urljoin(config["server"], "todos")
+    r = httpx.post(url, json={"task": task})
+    j = r.json()
+    return j
+
+def complete_task(config, task_id):
+    url = urljoin(config["server"], f"todos/{task_id}")
+    try:
+        r = httpx.delete(url)
+    except:
+        return False
+    j = r.json()
+    return j.get("success")
 
 def print_todos(config):
         print("Todos")
@@ -66,7 +78,19 @@ def main():
         print("Faliure.\nGoodbye...")
         sys.exit()
     print_todos(config)
-    
+    while True:
+        print("What action would you like to preform?")
+        print("(C)omplete/remove a task or (A)dd a task")
+        v = input()
+        if not v.upper() in ["C", "A"]:
+            print("Hmmm... I don't know that.")
+            continue
+        if v.upper() == "C":
+            print("What task do you wish to remove?")
+            complete_task(config, int(input()) - 1)
+        else:
+            create_task(config, input("What is the task? "))
+        print_todos(config)
 
 if __name__ == "__main__":
     main()
